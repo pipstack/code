@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Snippet</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/17379/17379046.png">
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --border-color: #ced4da;
+            --button-bg: #0d6efd;
+            --button-text: #ffffff;
+            --accent-color: #198754;
+            --danger-color: #dc3545;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --button-bg: #bb86fc;
+            --button-text: #000000;
+            --accent-color: #03dac6;
+            --danger-color: #cf6679;
+            --code-bg: #000000;
+            --code-text: #00ff66;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.2s, color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            padding: 6px 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-add {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #fff;
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .snippet-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .snippet-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .snippet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .snippet-title {
+            width: 100%;
+            padding: 4px 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            outline: none;
+        }
+
+        .snippet-code {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px;
+            font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.35;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            outline: none;
+            box-sizing: border-box;
+            white-space: pre;
+            overflow: auto;
+            tab-size: 2;
+        }
+
+        .print-code-block {
+            display: none;
+        }
+
+        /* A4 Print Optimization */
+        @media print {
+            header, .controls, .btn-delete, button, .snippet-code {
+                display: none !important;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 8mm 8mm 8mm 8mm;
+            }
+
+            .snippet-container {
+                gap: 6px !important;
+                display: block !important;
+            }
+
+            .snippet-card {
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                background-color: transparent !important;
+                margin-bottom: 10px !important;
+                page-break-inside: auto !important;
+                break-inside: auto !important;
+            }
+
+            .snippet-title {
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                font-size: 10pt !important;
+                font-weight: 900 !important;
+                text-transform: uppercase;
+                color: #000000 !important;
+                background: transparent !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+
+            .print-code-block {
+                display: block !important;
+                border: none !important;
+                background-color: transparent !important;
+                color: #000000 !important;
+                font-size: 7.5pt !important;
+                line-height: 1.15 !important;
+                padding: 2px 0 0 0 !important;
+                margin: 2px 0 0 0 !important;
+                white-space: pre-wrap !important;
+                word-break: break-all !important;
+                font-family: 'Consolas', 'Courier New', monospace !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Code Snippet</h1>
+        <div class="controls">
+            <button id="add-btn" class="btn-add">+ Add Snippet</button>
+            <button id="theme-toggle">Switch Theme</button>
+            <button id="print-btn">Print (A4)</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="snippet-container" class="snippet-container"></div>
+    </main>
+
+    <script>
+        const snippetContainer = document.getElementById('snippet-container');
+        const addBtn = document.getElementById('add-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        const printBtn = document.getElementById('print-btn');
+        const body = document.body;
+
+        const STORAGE_KEY = 'code_snippets_data';
+        const THEME_KEY = 'code_snippets_theme';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadSnippets();
+        });
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            if (savedTheme === 'dark') {
+                body.setAttribute('data-theme', 'dark');
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                localStorage.setItem(THEME_KEY, 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem(THEME_KEY, 'dark');
+            }
+        });
+
+        function loadSnippets() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            let snippets = [];
+
+            if (savedData) {
+                try {
+                    snippets = JSON.parse(savedData);
+                } catch (e) {
+                    snippets = [];
+                }
+            }
+
+            if (snippets.length === 0) {
+                snippets = [{ title: 'SNIPPET TITLE', code: '// Paste code here...' }];
+            }
+
+            snippetContainer.innerHTML = '';
+            snippets.forEach((item) => {
+                createSnippetCard(item.title, item.code);
+            });
+        }
+
+        function createSnippetCard(titleText = '', codeText = '') {
+            const card = document.createElement('div');
+            card.className = 'snippet-card';
+
+            card.innerHTML = `
+                <div class="snippet-header">
+                    <input type="text" class="snippet-title" placeholder="Snippet Heading..." value="${escapeHtml(titleText)}">
+                    <button class="btn-danger btn-delete" title="Delete">X</button>
+                </div>
+                <textarea class="snippet-code" placeholder="Code..." spellcheck="false">${escapeHtml(codeText)}</textarea>
+                <pre class="print-code-block">${escapeHtml(codeText)}</pre>
+            `;
+
+            const titleInput = card.querySelector('.snippet-title');
+            const codeInput = card.querySelector('.snippet-code');
+            const printBlock = card.querySelector('.print-code-block');
+            const deleteBtn = card.querySelector('.btn-delete');
+
+            titleInput.addEventListener('input', autoResizeAndSave);
+            codeInput.addEventListener('input', (e) => {
+                printBlock.textContent = e.target.value;
+                autoResizeAndSave(e);
+            });
+
+            deleteBtn.addEventListener('click', () => {
+                card.remove();
+                saveAllSnippets();
+            });
+
+            snippetContainer.appendChild(card);
+            autoResizeTextArea(codeInput);
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function autoResizeTextArea(element) {
+            element.style.height = 'auto';
+            element.style.height = (element.scrollHeight + 4) + 'px';
+        }
+
+        function autoResizeAndSave(e) {
+            if (e.target.classList.contains('snippet-code')) {
+                autoResizeTextArea(e.target);
+            }
+            saveAllSnippets();
+        }
+
+        function saveAllSnippets() {
+            const cards = document.querySelectorAll('.snippet-card');
+            const snippetsData = [];
+
+            cards.forEach(card => {
+                const title = card.querySelector('.snippet-title').value;
+                const code = card.querySelector('.snippet-code').value;
+                snippetsData.push({ title, code });
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(snippetsData));
+        }
+
+        addBtn.addEventListener('click', () => {
+            createSnippetCard('', '');
+            saveAllSnippets();
+        });
+
+        printBtn.addEventListener('click', () => {
+            document.querySelectorAll('.snippet-card').forEach(card => {
+                const codeInput = card.querySelector('.snippet-code');
+                const printBlock = card.querySelector('.print-code-block');
+                if (codeInput && printBlock) {
+                    printBlock.textContent = codeInput.value;
+                }
+            });
+            window.print();
+        });
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === STORAGE_KEY) loadSnippets();
+            if (event.key === THEME_KEY) loadTheme();
+        });
+    </script>
+</body>
+</html>
